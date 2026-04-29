@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#7EC8A0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="步步通">
+<link rel="manifest" href="manifest.json">
 <title>步步通 - 工作流程引导</title>
 <style>
 /* ========== CSS Variables ========== */
@@ -453,6 +458,83 @@ html, body {
   cursor: pointer;
 }
 
+/* ========== Timeout Alert ========== */
+
+.timeout-alert {
+
+  position: fixed; top: 38px; left: 0; right: 0;
+
+  background: #FFF3E0; color: #E65100;
+
+  text-align: center; padding: 10px 16px;
+
+  font-size: 14px; z-index: 250;
+
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+
+  animation: slideDown 0.3s ease;
+
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+}
+
+@keyframes slideDown {
+
+  from { transform: translateY(-100%); opacity: 0; }
+
+  to { transform: translateY(0); opacity: 1; }
+
+}
+
+.timeout-alert .ta-btn {
+
+  padding: 4px 12px; border-radius: 8px;
+
+  font-size: 13px; border: none; cursor: pointer;
+
+  font-weight: 500;
+
+}
+
+.timeout-alert .ta-btn.continue { background: #E8F5E9; color: #2E7D32; }
+
+.timeout-alert .ta-btn.need-help { background: #FFF3E0; color: #E65100; border: 1px solid #FFB347; }
+
+.progress-bar-fill.alert {
+
+  animation: progressBlink 1s ease infinite;
+
+}
+
+@keyframes progressBlink {
+
+  0%, 100% { background: linear-gradient(90deg, var(--primary), var(--primary-dark)); }
+
+  50% { background: linear-gradient(90deg, var(--accent), #FF9800); }
+
+}
+
+/* ========== Toast ========== */
+
+.toast {
+
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+
+  background: #333; color: white; padding: 10px 24px;
+
+  border-radius: 24px; font-size: 14px; z-index: 400;
+
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 1.7s forwards;
+
+  white-space: nowrap;
+
+}
+
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+
 /* ========== Reduced Motion ========== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -800,6 +882,9 @@ function renderCurrentStep() {
   // Speak
   Speech.speak(step.title + '。' + step.instruction);
   runState.stepStartTime = Date.now();
+
+  // Start timeout alert
+  startTimeoutAlert(step);
 }
 
 function toggleTip(stepIdx, tipIdx) {
@@ -810,6 +895,7 @@ function toggleTip(stepIdx, tipIdx) {
 }
 
 function nextStep() {
+  clearTimeoutAlert();
   const t = TEMPLATES.find(t => t.id === runState.templateId);
   runState.currentStep++;
   if (runState.currentStep >= t.steps.length) {
@@ -820,6 +906,7 @@ function nextStep() {
 }
 
 function prevStep() {
+  clearTimeoutAlert();
   if (runState.currentStep > 0) {
     runState.currentStep--;
     renderCurrentStep();
@@ -855,8 +942,129 @@ function showHelp() {
   document.body.appendChild(overlay);
 }
 
+// ========== Timeout Alert System ==========
+
+let timeoutTimer = null;
+
+let alertInterval = null;
+
+let alertShown = false;
+
+
+
+function clearTimeoutAlert() {
+
+  if (timeoutTimer) { clearTimeout(timeoutTimer); timeoutTimer = null; }
+
+  if (alertInterval) { clearInterval(alertInterval); alertInterval = null; }
+
+  const existing = document.querySelector(".timeout-alert");
+
+  if (existing) existing.remove();
+
+  const fill = document.getElementById("progressFill");
+
+  if (fill) fill.classList.remove("alert");
+
+  alertShown = false;
+
+}
+
+
+
+function startTimeoutAlert(step) {
+
+  clearTimeoutAlert();
+
+  if (!step.alertAfterSeconds) return;
+
+  timeoutTimer = setTimeout(() => {
+
+    showAlert(step);
+
+    alertInterval = setInterval(() => {
+
+      // Re-show alert every 30s if dismissed
+
+      if (!document.querySelector(".timeout-alert")) showAlert(step);
+
+    }, 30000);
+
+  }, step.alertAfterSeconds * 1000);
+
+}
+
+
+
+function showAlert(step) {
+
+  if (alertShown) return;
+
+  alertShown = true;
+
+  const fill = document.getElementById("progressFill");
+
+  if (fill) fill.classList.add("alert");
+
+  const alert = document.createElement("div");
+
+  alert.className = "timeout-alert";
+
+  alert.innerHTML = `
+
+    <span>⏰ 这一步花的时间有点长，需要帮助吗？</span>
+
+    <button class="ta-btn continue" onclick="dismissAlert()">我没事，继续</button>
+
+    <button class="ta-btn need-help" onclick="dismissAlert();showHelp()">需要帮助</button>
+
+  `;
+
+  document.body.appendChild(alert);
+
+}
+
+
+
+function dismissAlert() {
+
+  const fill = document.getElementById("progressFill");
+
+  if (fill) fill.classList.remove("alert");
+
+  const alert = document.querySelector(".timeout-alert");
+
+  if (alert) alert.remove();
+
+  alertShown = false;
+
+}
+
+
+
+function showToast(msg) {
+
+  const existing = document.querySelector(".toast");
+
+  if (existing) existing.remove();
+
+  const t = document.createElement("div");
+
+  t.className = "toast";
+
+  t.textContent = msg;
+
+  document.body.appendChild(t);
+
+  setTimeout(() => t.remove(), 2000);
+
+}
+
+
+
 function completeRun(t) {
   Speech.stop();
+  clearTimeoutAlert();
   const duration = Math.round((Date.now() - runState.startTime) / 1000);
   const minutes = Math.floor(duration / 60);
   const seconds = duration % 60;
@@ -993,6 +1201,18 @@ function setSpeed(rate) {
     b.classList.toggle('active', parseFloat(b.textContent) === rate);
   });
 }
+// ========== PWA Service Worker Registration ==========
+
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  });
+
+}
+
 </script>
 </body>
 </html>

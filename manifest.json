@@ -1,0 +1,18 @@
+{
+  "name": "步步通 - 工作流程引导",
+  "short_name": "步步通",
+  "description": "帮助心智障碍群体在工作中按步骤完成任务的可视化引导工具",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FFF8F0",
+  "theme_color": "#7EC8A0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%237EC8A0'/><path d='M35 50 L45 60 L65 40' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
