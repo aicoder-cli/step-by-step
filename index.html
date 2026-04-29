@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>步步通 - 工作流程引导</title>
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --bg: #FFF8F0;
+  --bg-blue: #E8F4FD;
+  --primary: #7EC8A0;
+  --primary-dark: #4CAF50;
+  --accent: #FFB347;
+  --danger: #FF8A80;
+  --text: #333333;
+  --text-light: #666666;
+  --text-muted: #999999;
+  --card: #FFFFFF;
+  --border: #EEEEEE;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 24px;
+  --padding: 20px;
+  --nav-height: 60px;
+  --header-height: 56px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+/* ========== Reset ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { 
+  font-family: var(--font); 
+  background: var(--bg); 
+  color: var(--text);
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* ========== Header ========== */
+.header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-height);
+  background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.header h1 { font-size: 20px; font-weight: 700; color: var(--text); }
+.header p { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+/* ========== Sub Header (back button) ========== */
+.sub-header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-height);
+  background: var(--card);
+  display: flex; align-items: center;
+  padding: 0 16px;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.sub-header .back-btn {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--text);
+  background: none; border: none; cursor: pointer;
+  border-radius: 50%;
+}
+.sub-header .back-btn:active { background: var(--border); }
+.sub-header .page-title {
+  flex: 1; text-align: center;
+  font-size: 18px; font-weight: 600;
+  margin-right: 40px;
+}
+
+/* ========== Main Content ========== */
+.main {
+  padding-top: var(--header-height);
+  padding-bottom: calc(var(--nav-height) + 16px);
+  min-height: 100vh;
+}
+.main.no-header { padding-top: 0; }
+.main.no-nav { padding-bottom: 16px; }
+
+/* ========== Bottom Nav ========== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--nav-height);
+  background: var(--card);
+  display: flex;
+  box-shadow: 0 -1px 4px rgba(0,0,0,0.06);
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 2px; text-decoration: none;
+  color: var(--text-muted); font-size: 11px;
+  transition: color 0.2s;
+}
+.nav-item .nav-icon { font-size: 22px; }
+.nav-item.active { color: var(--primary-dark); }
+
+/* ========== Page Transitions ========== */
+.page-enter { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== Filter Tags ========== */
+.filter-bar {
+  display: flex; gap: 8px;
+  padding: 12px var(--padding);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-tag {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.filter-tag.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.filter-tag:active { transform: scale(0.96); }
+
+/* ========== Template Cards ========== */
+.template-list { padding: 0 var(--padding); display: flex; flex-direction: column; gap: 16px; }
+.template-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.template-card:active { transform: scale(0.98); }
+.template-card .card-icon { font-size: 48px; flex-shrink: 0; }
+.template-card .card-info { flex: 1; }
+.template-card .card-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.template-card .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.difficulty-tag {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 10px; font-size: 12px; font-weight: 500;
+}
+.difficulty-tag.beginner { background: #E8F5E9; color: #4CAF50; }
+.difficulty-tag.intermediate { background: #FFF3E0; color: #FF9800; }
+.card-meta-text { font-size: 13px; color: var(--text-muted); }
+
+/* ========== Template Detail ========== */
+.detail-info {
+  margin: var(--padding);
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.detail-info .detail-icon { font-size: 56px; margin-bottom: 8px; }
+.detail-info .detail-name { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.detail-info .detail-meta { font-size: 14px; color: var(--text-light); display: flex; justify-content: center; gap: 16px; }
+
+.timeline { padding: 16px var(--padding); }
+.timeline-item {
+  display: flex; gap: 14px; position: relative;
+  padding-bottom: 20px;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item:not(:last-child)::after {
+  content: ''; position: absolute;
+  left: 17px; top: 38px; bottom: 0;
+  width: 2px; background: var(--border);
+}
+.timeline-dot {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+}
+.timeline-content { flex: 1; padding-top: 4px; }
+.timeline-title { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+.timeline-desc { font-size: 14px; color: var(--text-light); }
+
+.start-btn-wrap { padding: 16px var(--padding); position: sticky; bottom: var(--nav-height); }
+.start-btn {
+  width: 100%; height: 56px;
+  background: var(--primary);
+  color: white; font-size: 18px; font-weight: 600;
+  border: none; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(126,200,160,0.4);
+}
+.start-btn:active { transform: scale(0.98); }
+
+/* ========== Step Runner ========== */
+.runner-page { padding-top: 0 !important; padding-bottom: 0 !important; }
+.progress-bar-wrap {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 6px; background: var(--border); z-index: 200;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  transition: width 0.5s ease;
+  border-radius: 0 3px 3px 0;
+}
+.progress-text {
+  position: fixed; top: 10px; left: 0; right: 0;
+  text-align: center; font-size: 14px; color: var(--text-light);
+  z-index: 200; background: var(--bg);
+  padding: 4px 0;
+}
+
+.step-card-wrap {
+  position: fixed;
+  top: 40px; bottom: 140px; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--padding);
+  overflow-y: auto;
+}
+.step-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 100%; max-width: 400px;
+  box-shadow: var(--shadow);
+  animation: stepIn 0.4s ease;
+}
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.step-emoji-area {
+  background: var(--bg-blue);
+  border-radius: var(--radius-sm);
+  height: 140px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+.step-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.step-instruction { font-size: 18px; color: var(--text-light); line-height: 1.6; margin-bottom: 20px; }
+
+.subtask-list { display: flex; flex-direction: column; gap: 10px; }
+.subtask-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px; cursor: pointer;
+  padding: 8px 12px; border-radius: 8px;
+  transition: background 0.2s;
+}
+.subtask-item:active { background: var(--bg); }
+.subtask-checkbox {
+  width: 24px; height: 24px; flex-shrink: 0;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-size: 14px; color: white;
+}
+.subtask-checkbox.checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.subtask-text { line-height: 1.4; }
+.subtask-text.done { text-decoration: line-through; color: var(--text-muted); }
+
+.replay-btn {
+  position: absolute; top: 12px; right: 12px;
+  width: 40px; height: 40px;
+  border-radius: 50%; border: none;
+  background: var(--bg); font-size: 18px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+}
+
+/* Runner bottom controls */
+.runner-controls {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px var(--padding) 24px;
+  background: var(--card);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+  z-index: 100;
+}
+.runner-btns { display: flex; gap: 12px; margin-bottom: 10px; }
+.runner-btn {
+  flex: 1; height: 52px;
+  border-radius: var(--radius-sm);
+  font-size: 17px; font-weight: 600;
+  border: none; cursor: pointer;
+  transition: all 0.15s;
+}
+.runner-btn:active { transform: scale(0.97); }
+.runner-btn.prev { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+.runner-btn.next { background: var(--primary); color: white; opacity: 0.5; }
+.runner-btn.next.active { opacity: 1; box-shadow: 0 4px 12px rgba(126,200,160,0.4); }
+.help-btn {
+  width: 100%; height: 48px;
+  background: var(--danger); color: white;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.help-btn:active { transform: scale(0.98); }
+
+/* ========== Complete Page ========== */
+.complete-page {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh; padding: var(--padding);
+  text-align: center;
+}
+.badge-icon {
+  width: 120px; height: 120px;
+  background: linear-gradient(135deg, var(--accent), #FFD700);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 56px;
+  animation: badgePop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 8px 32px rgba(255,179,71,0.3);
+  margin-bottom: 20px;
+}
+@keyframes badgePop {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.complete-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.complete-msg { font-size: 18px; color: var(--text-light); margin-bottom: 24px; line-height: 1.6; }
+.complete-stats { font-size: 14px; color: var(--text-muted); margin-bottom: 32px; }
+.complete-btns { display: flex; gap: 12px; width: 100%; max-width: 320px; }
+.complete-btn {
+  flex: 1; height: 48px;
+  border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 600;
+  border: none; cursor: pointer;
+}
+.complete-btn.primary { background: var(--primary); color: white; }
+.complete-btn.secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+
+/* ========== History & Badges ========== */
+.section-title {
+  font-size: 18px; font-weight: 600;
+  padding: 16px var(--padding) 8px;
+}
+.history-list { padding: 0 var(--padding); display: flex; flex-direction: column; gap: 12px; }
+.history-item {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.history-item .hi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.history-item .hi-name { font-size: 16px; font-weight: 600; }
+.history-item .hi-date { font-size: 12px; color: var(--text-muted); }
+.history-item .hi-stats { font-size: 13px; color: var(--text-light); }
+
+.badge-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; padding: var(--padding);
+}
+.badge-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 20px 12px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.badge-card.locked { opacity: 0.4; filter: grayscale(1); }
+.badge-card .bc-icon { font-size: 40px; margin-bottom: 8px; }
+.badge-card .bc-name { font-size: 13px; font-weight: 600; }
+
+/* ========== Settings ========== */
+.settings-list { padding: var(--padding); display: flex; flex-direction: column; gap: 16px; }
+.setting-item {
+  background: var(--card); border-radius: var(--radius);
+  padding: 16px 20px; box-shadow: var(--shadow);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.setting-label { font-size: 16px; font-weight: 500; }
+.toggle {
+  width: 52px; height: 30px;
+  background: var(--border); border-radius: 15px;
+  position: relative; cursor: pointer;
+  transition: background 0.3s;
+}
+.toggle.on { background: var(--primary); }
+.toggle::after {
+  content: ''; position: absolute;
+  top: 3px; left: 3px;
+  width: 24px; height: 24px;
+  background: white; border-radius: 50%;
+  transition: transform 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.on::after { transform: translateX(22px); }
+.speed-options { display: flex; gap: 8px; }
+.speed-btn {
+  padding: 6px 14px; border-radius: var(--radius-pill);
+  font-size: 14px; border: 1.5px solid var(--border);
+  background: var(--card); color: var(--text-light);
+  cursor: pointer; transition: all 0.2s;
+}
+.speed-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* ========== Empty State ========== */
+.empty-state {
+  text-align: center; padding: 60px 40px;
+  color: var(--text-muted);
+}
+.empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state .empty-text { font-size: 16px; line-height: 1.6; }
+
+/* ========== Help Panel ========== */
+.help-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300;
+  animation: fadeIn 0.2s ease;
+}
+.help-panel {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  padding: 24px var(--padding) 40px;
+  z-index: 301;
+  animation: slideUp 0.3s ease;
+  max-height: 60vh; overflow-y: auto;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.help-panel h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.help-panel p { font-size: 16px; color: var(--text-light); line-height: 1.6; margin-bottom: 16px; }
+.help-close {
+  width: 100%; height: 48px;
+  background: var(--bg); border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px; color: var(--text);
+  cursor: pointer;
+}
+
+/* ========== Reduced Motion ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ========== Template Data ==========
+const TEMPLATES = [
+  {
+    id: 'coffee_barista_01', name: '咖啡店吧台基础操作', icon: '☕',
+    category: 'catering', categoryName: '餐饮服务',
+    difficulty: 'beginner', difficultyName: '初级',
+    estimatedMinutes: 30, badgeName: '咖啡小能手',
+    steps: [
+      { stepId: 1, title: '洗手消毒', instruction: '用洗手液洗手20秒，擦干双手', emoji: '🧴', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['打开水龙头', '取洗手液', '搓洗20秒', '冲洗擦干'] },
+      { stepId: 2, title: '穿工作围裙', instruction: '从更衣柜取出围裙，穿好并系紧带子', emoji: '👔', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['取出围裙', '穿上围裙', '系紧带子'] },
+      { stepId: 3, title: '准备咖啡杯', instruction: '从消毒柜取出干净咖啡杯，放在吧台指定位置', emoji: '☕', estimatedSeconds: 90, alertAfterSeconds: 150, tips: ['打开消毒柜', '取出杯子', '检查干净', '放到吧台'] },
+      { stepId: 4, title: '准备咖啡豆', instruction: '检查咖啡豆存量，研磨所需用量', emoji: '🫘', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['检查存量', '称量咖啡豆', '放入研磨机', '开始研磨'] },
+      { stepId: 5, title: '准备牛奶', instruction: '取出鲜奶，检查保质期，倒入奶缸', emoji: '🥛', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['取出鲜奶', '检查保质期', '倒入奶缸'] },
+      { stepId: 6, title: '清洁吧台', instruction: '用湿布擦拭吧台表面，保持整洁', emoji: '🧹', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['准备湿布', '擦拭台面', '清理杂物', '检查整洁'] },
+      { stepId: 7, title: '检查设备', instruction: '确认咖啡机、水吧台等设备正常工作', emoji: '⚙️', estimatedSeconds: 90, alertAfterSeconds: 150, tips: ['检查咖啡机', '检查水吧台', '确认电源', '试运行'] },
+      { stepId: 8, title: '准备迎客', instruction: '确认一切就绪，准备开始营业', emoji: '🎉', estimatedSeconds: 30, alertAfterSeconds: 60, tips: ['检查所有准备', '调整灯光', '准备微笑'] }
+    ]
+  },
+  {
+    id: 'supermarket_stock_01', name: '超市货架整理', icon: '🛒',
+    category: 'retail', categoryName: '零售超市',
+    difficulty: 'beginner', difficultyName: '初级',
+    estimatedMinutes: 20, badgeName: '理货小达人',
+    steps: [
+      { stepId: 1, title: '领取任务单', instruction: '从主管处领取今日理货任务单', emoji: '📋', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['找到主管', '领取任务单', '确认区域'] },
+      { stepId: 2, title: '检查库存', instruction: '检查负责区域的商品库存情况', emoji: '📦', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['逐排检查', '记录缺货', '标记位置'] },
+      { stepId: 3, title: '取货补充', instruction: '从仓库取出需要补充的商品', emoji: '🏗️', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['推取推车', '按清单取货', '检查保质期'] },
+      { stepId: 4, title: '上架摆放', instruction: '将商品按照标签位置整齐摆放到货架上', emoji: '📚', estimatedSeconds: 240, alertAfterSeconds: 300, tips: ['找到对应位置', '正面朝外', '标签对齐', '摆放整齐'] },
+      { stepId: 5, title: '检查标签', instruction: '确认价格标签与商品一致', emoji: '🏷️', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['核对商品', '核对价格', '更换错误标签'] },
+      { stepId: 6, title: '汇报完成', instruction: '整理完毕后向主管汇报', emoji: '✅', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['整理区域', '找到主管', '汇报完成'] }
+    ]
+  },
+  {
+    id: 'cleaning_office_01', name: '办公室清洁流程', icon: '🧹',
+    category: 'cleaning', categoryName: '后勤保洁',
+    difficulty: 'beginner', difficultyName: '初级',
+    estimatedMinutes: 25, badgeName: '清洁小能手',
+    steps: [
+      { stepId: 1, title: '准备工具', instruction: '准备好清洁工具和清洁剂', emoji: '🧰', estimatedSeconds: 90, alertAfterSeconds: 150, tips: ['取清洁车', '检查工具', '补充清洁剂'] },
+      { stepId: 2, title: '清理垃圾', instruction: '倒掉所有垃圾桶中的垃圾，更换垃圾袋', emoji: '🗑️', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['逐个检查', '倒掉垃圾', '套新垃圾袋'] },
+      { stepId: 3, title: '擦拭桌面', instruction: '用湿布擦拭所有办公桌面', emoji: '🪣', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['喷清洁剂', '擦拭桌面', '整理物品'] },
+      { stepId: 4, title: '清洁地面', instruction: '清扫并拖地，保持地面干净', emoji: '🧽', estimatedSeconds: 240, alertAfterSeconds: 300, tips: ['先扫地', '准备拖把', '拖地', '注意角落'] },
+      { stepId: 5, title: '清洁玻璃', instruction: '擦拭门窗玻璃，保持透亮', emoji: '🪟', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['喷玻璃水', '擦拭玻璃', '擦干水渍'] },
+      { stepId: 6, title: '整理洗手间', instruction: '清洁洗手间，补充洗手液和纸巾', emoji: '🚻', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['清洁台面', '清洁地面', '补充用品', '检查设施'] },
+      { stepId: 7, title: '归还工具', instruction: '清洁完毕，归还工具并汇报', emoji: '✅', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['清洗工具', '归还工具', '汇报完成'] }
+    ]
+  },
+  {
+    id: 'kitchen_prep_01', name: '后厨备菜流程', icon: '🔪',
+    category: 'catering', categoryName: '餐饮服务',
+    difficulty: 'intermediate', difficultyName: '中级',
+    estimatedMinutes: 40, badgeName: '备菜小厨师',
+    steps: [
+      { stepId: 1, title: '洗手消毒', instruction: '用洗手液洗手，戴上一次性手套', emoji: '🧴', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['洗手20秒', '擦干', '戴手套'] },
+      { stepId: 2, title: '查看菜单', instruction: '查看今日备菜清单，确认需要准备的菜品', emoji: '📋', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['取备菜单', '确认菜品', '确认数量'] },
+      { stepId: 3, title: '领取食材', instruction: '从冷库领取所需食材', emoji: '🧊', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['打开冷库', '按清单取食材', '检查新鲜度'] },
+      { stepId: 4, title: '清洗蔬菜', instruction: '将蔬菜放入水池中清洗干净', emoji: '🥬', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['放入水池', '浸泡清洗', '沥干水分'] },
+      { stepId: 5, title: '切配蔬菜', instruction: '按照要求将蔬菜切成指定形状和大小', emoji: '🔪', estimatedSeconds: 240, alertAfterSeconds: 300, tips: ['准备砧板', '正确握刀', '按要求切配', '分类摆放'] },
+      { stepId: 6, title: '处理肉类', instruction: '清洗并切配肉类食材', emoji: '🥩', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['清洗肉类', '切配肉类', '分开存放'] },
+      { stepId: 7, title: '准备调料', instruction: '按菜单要求准备好各种调料', emoji: '🧂', estimatedSeconds: 90, alertAfterSeconds: 150, tips: ['查看调料清单', '称量调料', '分装到调料碗'] },
+      { stepId: 8, title: '分装存放', instruction: '将备好的食材分装到容器中，贴上标签', emoji: '📦', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['分装到容器', '贴标签', '放入保鲜柜'] },
+      { stepId: 9, title: '清洁台面', instruction: '清洁工作台面和工具，归还物品', emoji: '🧹', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['清理台面', '清洗工具', '归还物品', '汇报完成'] }
+    ]
+  },
+  {
+    id: 'warehouse_sort_01', name: '快递分拣流程', icon: '📦',
+    category: 'logistics', categoryName: '物流仓储',
+    difficulty: 'intermediate', difficultyName: '中级',
+    estimatedMinutes: 35, badgeName: '分拣小能手',
+    steps: [
+      { stepId: 1, title: '穿戴装备', instruction: '穿好工作服，佩戴工牌和安全背心', emoji: '🦺', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['穿工作服', '佩戴工牌', '穿安全背心'] },
+      { stepId: 2, title: '了解分区', instruction: '查看今日分拣区域分配表', emoji: '🗺️', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['取分配表', '确认负责区域', '记住区域编号'] },
+      { stepId: 3, title: '检查传送带', instruction: '确认传送带等设备正常运行', emoji: '⚙️', estimatedSeconds: 60, alertAfterSeconds: 120, tips: ['检查电源', '试运行', '确认正常'] },
+      { stepId: 4, title: '开始分拣', instruction: '根据快递面单信息，将快递放到对应区域', emoji: '📬', estimatedSeconds: 300, alertAfterSeconds: 360, tips: ['查看面单', '识别区域', '放到对应位置', '注意大小件'] },
+      { stepId: 5, title: '扫描确认', instruction: '用扫描枪扫描快递条码，确认分拣信息', emoji: '📱', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['拿起扫描枪', '对准条码', '确认信息', '放到区域'] },
+      { stepId: 6, title: '处理异常件', instruction: '将面单模糊或破损的快递放到异常区', emoji: '⚠️', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['识别异常件', '放到异常区', '登记信息'] },
+      { stepId: 7, title: '封袋打包', instruction: '将分拣好的快递按区域封袋打包', emoji: '📪', estimatedSeconds: 180, alertAfterSeconds: 240, tips: ['按区域收集', '装入袋子', '封口贴标签'] },
+      { stepId: 8, title: '装车交接', instruction: '将打包好的快递装车，与司机交接确认', emoji: '🚚', estimatedSeconds: 120, alertAfterSeconds: 180, tips: ['推到装车区', '装车', '与司机交接', '签字确认'] }
+    ]
+  }
+];
+
+// ========== Storage Helpers ==========
+const Storage = {
+  get(key, def = null) { try { const v = localStorage.getItem('sbs_' + key); return v ? JSON.parse(v) : def; } catch(e) { return def; } },
+  set(key, val) { try { localStorage.setItem('sbs_' + key, JSON.stringify(val)); } catch(e) {} },
+};
+
+// ========== Settings ==========
+let settings = Storage.get('settings', { autoSpeak: true, speechRate: 0.8 });
+
+// ========== Speech ==========
+const Speech = {
+  supported: 'speechSynthesis' in window,
+  speaking: false,
+  speak(text) {
+    if (!this.supported || !settings.autoSpeak) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = settings.speechRate; u.pitch = 1.0;
+    u.onstart = () => this.speaking = true;
+    u.onend = () => this.speaking = false;
+    window.speechSynthesis.speak(u);
+  },
+  stop() { if (this.supported) window.speechSynthesis.cancel(); }
+};
+
+// ========== Router ==========
+let currentRoute = '';
+function navigate(hash) { window.location.hash = hash; }
+function getRoute() { return window.location.hash.slice(1) || '/home'; }
+function getRouteParts() { const r = getRoute(); const [path, param] = r.split('/').filter(Boolean); return { path, param }; }
+
+function router() {
+  const { path, param } = getRouteParts();
+  const app = document.getElementById('app');
+  currentRoute = path + (param ? '/' + param : '');
+
+  // Determine if we need header/nav
+  const hideNav = ['run', 'complete'].includes(path);
+
+  let html = '';
+  if (path === 'home' || !path) html = renderHome();
+  else if (path === 'template') html = renderDetail(param);
+  else if (path === 'run') html = renderRunner(param);
+  else if (path === 'complete') html = renderComplete();
+  else if (path === 'history') html = renderHistory();
+  else if (path === 'badges') html = renderBadges();
+  else if (path === 'settings') html = renderSettings();
+  else html = renderHome();
+
+  app.innerHTML = html;
+
+  // Show/hide nav
+  const nav = document.getElementById('bottom-nav');
+  if (nav) nav.style.display = hideNav ? 'none' : 'flex';
+
+  // Update active nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.route === path || (!path && n.dataset.route === 'home'));
+  });
+
+  // Post-render hooks
+  if (path === 'run') initRunner(param);
+}
+
+window.addEventListener('hashchange', router);
+window.addEventListener('DOMContentLoaded', () => {
+  // Insert bottom nav
+  const nav = document.createElement('nav');
+  nav.id = 'bottom-nav';
+  nav.className = 'bottom-nav';
+  nav.innerHTML = `
+    <a class="nav-item" data-route="home" href="#/home"><span class="nav-icon">🏠</span><span>首页</span></a>
+    <a class="nav-item" data-route="history" href="#/history"><span class="nav-icon">📋</span><span>历史</span></a>
+    <a class="nav-item" data-route="badges" href="#/badges"><span class="nav-icon">🏅</span><span>徽章</span></a>
+    <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-icon">⚙️</span><span>设置</span></a>
+  `;
+  document.body.appendChild(nav);
+  router();
+});
+
+// ========== Render: Home ==========
+function renderHome() {
+  const cats = ['全部', '餐饮服务', '零售超市', '后勤保洁', '物流仓储'];
+  const catKeys = ['all', 'catering', 'retail', 'cleaning', 'logistics'];
+  return `
+    <div class="header"><h1>步步通</h1><p>工作流程引导</p></div>
+    <div class="main page-enter">
+      <div class="filter-bar" id="filterBar">
+        ${cats.map((c, i) => `<div class="filter-tag ${i === 0 ? 'active' : ''}" data-cat="${catKeys[i]}">${c}</div>`).join('')}
+      </div>
+      <div class="template-list" id="templateList">
+        ${TEMPLATES.map(t => renderTemplateCard(t)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderTemplateCard(t) {
+  return `
+    <div class="template-card" data-id="${t.id}" data-category="${t.category}" onclick="navigate('#/template/${t.id}')">
+      <div class="card-icon">${t.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${t.name}</div>
+        <div class="card-meta">
+          <span class="difficulty-tag ${t.difficulty}">${t.difficultyName}</span>
+          <span class="card-meta-text">${t.steps.length}步 · 约${t.estimatedMinutes}分钟</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Filter logic (event delegation)
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('filter-tag')) {
+    document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    const cat = e.target.dataset.cat;
+    document.querySelectorAll('.template-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.category === cat) ? 'flex' : 'none';
+    });
+  }
+});
+
+// ========== Render: Template Detail ==========
+function renderDetail(id) {
+  const t = TEMPLATES.find(t => t.id === id);
+  if (!t) return '<div class="main page-enter"><p>模板未找到</p></div>';
+  return `
+    <div class="sub-header">
+      <button class="back-btn" onclick="history.back()">←</button>
+      <div class="page-title">${t.name}</div>
+    </div>
+    <div class="main page-enter" style="padding-bottom: calc(var(--nav-height) + 80px);">
+      <div class="detail-info">
+        <div class="detail-icon">${t.icon}</div>
+        <div class="detail-name">${t.name}</div>
+        <div class="detail-meta">
+          <span class="difficulty-tag ${t.difficulty}">${t.difficultyName}</span>
+          <span>${t.steps.length}步</span>
+          <span>约${t.estimatedMinutes}分钟</span>
+        </div>
+      </div>
+      <div class="timeline">
+        ${t.steps.map((s, i) => `
+          <div class="timeline-item">
+            <div class="timeline-dot">${i + 1}</div>
+            <div class="timeline-content">
+              <div class="timeline-title">${s.title}</div>
+              <div class="timeline-desc">${s.instruction}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="start-btn-wrap">
+        <button class="start-btn" onclick="startRun('${t.id}')">开始执行</button>
+      </div>
+    </div>
+  `;
+}
+
+// ========== Render: Runner ==========
+let runState = null;
+
+function startRun(templateId) {
+  const t = TEMPLATES.find(t => t.id === templateId);
+  if (!t) return;
+  runState = {
+    templateId,
+    startTime: Date.now(),
+    currentStep: 0,
+    checkedTips: {},
+    stepStartTime: Date.now()
+  };
+  navigate('#/run/' + templateId);
+}
+
+function renderRunner(id) {
+  return `
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">步骤 1/${TEMPLATES.find(t=>t.id===id)?.steps.length || 0}</div>
+    <div class="step-card-wrap">
+      <div class="step-card" id="stepCard" style="position:relative;">
+        <button class="replay-btn" id="replayBtn" onclick="replaySpeech()" style="display:${Speech.supported ? 'flex' : 'none'}">🔊</button>
+        <div class="step-emoji-area" id="stepEmoji"></div>
+        <div class="step-title" id="stepTitle"></div>
+        <div class="step-instruction" id="stepInstruction"></div>
+        <div class="subtask-list" id="subtaskList"></div>
+      </div>
+    </div>
+    <div class="runner-controls">
+      <div class="runner-btns">
+        <button class="runner-btn prev" id="prevBtn" onclick="prevStep()">← 上一步</button>
+        <button class="runner-btn next" id="nextBtn" onclick="nextStep()">完成了 ✅</button>
+      </div>
+      <button class="help-btn" onclick="showHelp()">🆘 我需要帮助</button>
+    </div>
+  `;
+}
+
+function initRunner(id) {
+  if (!runState || runState.templateId !== id) {
+    runState = { templateId: id, startTime: Date.now(), currentStep: 0, checkedTips: {}, stepStartTime: Date.now() };
+  }
+  renderCurrentStep();
+}
+
+function renderCurrentStep() {
+  const t = TEMPLATES.find(t => t.id === runState.templateId);
+  if (!t) return;
+  const step = t.steps[runState.currentStep];
+  if (!step) { completeRun(t); return; }
+
+  const total = t.steps.length;
+  const current = runState.currentStep + 1;
+  const pct = ((current - 1) / total * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `步骤 ${current}/${total}`;
+  document.getElementById('stepEmoji').textContent = step.emoji;
+  document.getElementById('stepTitle').textContent = step.title;
+  document.getElementById('stepInstruction').textContent = step.instruction;
+
+  // Subtasks
+  const key = runState.currentStep;
+  if (!runState.checkedTips[key]) runState.checkedTips[key] = [];
+  const checked = runState.checkedTips[key];
+  const list = document.getElementById('subtaskList');
+  list.innerHTML = step.tips.map((tip, i) => `
+    <div class="subtask-item" onclick="toggleTip(${key}, ${i})">
+      <div class="subtask-checkbox ${checked.includes(i) ? 'checked' : ''}">${checked.includes(i) ? '✓' : ''}</div>
+      <span class="subtask-text ${checked.includes(i) ? 'done' : ''}">${tip}</span>
+    </div>
+  `).join('');
+
+  // Next button state
+  const allChecked = step.tips.every((_, i) => checked.includes(i));
+  document.getElementById('nextBtn').classList.toggle('active', allChecked);
+
+  // Prev button
+  document.getElementById('prevBtn').style.visibility = runState.currentStep === 0 ? 'hidden' : 'visible';
+
+  // Animate card
+  const card = document.getElementById('stepCard');
+  card.style.animation = 'none';
+  card.offsetHeight; // trigger reflow
+  card.style.animation = 'stepIn 0.4s ease';
+
+  // Speak
+  Speech.speak(step.title + '。' + step.instruction);
+  runState.stepStartTime = Date.now();
+}
+
+function toggleTip(stepIdx, tipIdx) {
+  const arr = runState.checkedTips[stepIdx];
+  const idx = arr.indexOf(tipIdx);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(tipIdx);
+  renderCurrentStep();
+}
+
+function nextStep() {
+  const t = TEMPLATES.find(t => t.id === runState.templateId);
+  runState.currentStep++;
+  if (runState.currentStep >= t.steps.length) {
+    completeRun(t);
+  } else {
+    renderCurrentStep();
+  }
+}
+
+function prevStep() {
+  if (runState.currentStep > 0) {
+    runState.currentStep--;
+    renderCurrentStep();
+  }
+}
+
+function replaySpeech() {
+  const t = TEMPLATES.find(t => t.id === runState.templateId);
+  const step = t.steps[runState.currentStep];
+  Speech.speak(step.title + '。' + step.instruction);
+}
+
+function showHelp() {
+  const t = TEMPLATES.find(t => t.id === runState.templateId);
+  const step = t.steps[runState.currentStep];
+  const overlay = document.createElement('div');
+  overlay.className = 'help-overlay';
+  overlay.onclick = () => overlay.remove();
+  const panel = document.createElement('div');
+  panel.className = 'help-panel';
+  panel.innerHTML = `
+    <h3>🆘 需要帮助</h3>
+    <p><strong>当前步骤：</strong>${step.title}</p>
+    <p><strong>详细说明：</strong>${step.instruction}</p>
+    <p><strong>子任务提示：</strong></p>
+    <ul style="padding-left:20px;margin-bottom:16px;">
+      ${step.tips.map(tip => `<li style="margin-bottom:4px;">${tip}</li>`).join('')}
+    </ul>
+    <p style="color:var(--text-muted);font-size:14px;">你可以告诉辅导员："我需要帮助，当前在执行${step.title}。"</p>
+    <button class="help-close" onclick="this.closest('.help-overlay').remove()">我知道了</button>
+  `;
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+}
+
+function completeRun(t) {
+  Speech.stop();
+  const duration = Math.round((Date.now() - runState.startTime) / 1000);
+  const minutes = Math.floor(duration / 60);
+  const seconds = duration % 60;
+
+  // Save history
+  const history = Storage.get('history', []);
+  history.unshift({
+    templateId: t.id, templateName: t.name, templateIcon: t.icon,
+    date: new Date().toLocaleDateString('zh-CN'),
+    duration: `${minutes}分${seconds}秒`,
+    totalSteps: t.steps.length, completedSteps: t.steps.length,
+    status: 'completed'
+  });
+  Storage.set('history', history.slice(0, 50));
+
+  // Save badge
+  const badges = Storage.get('badges', []);
+  if (!badges.includes(t.id)) {
+    badges.push(t.id);
+    Storage.set('badges', badges);
+  }
+
+  runState = null;
+  navigate('#/complete');
+}
+
+// ========== Render: Complete ==========
+function renderComplete() {
+  const history = Storage.get('history', []);
+  const latest = history[0] || {};
+  return `
+    <div class="complete-page page-enter">
+      <div class="badge-icon">🏅</div>
+      <div class="complete-title">${latest.templateName || '恭喜完成！'}</div>
+      <div class="complete-msg">太棒了！你完成了这次任务！<br>继续加油，你很棒！</div>
+      <div class="complete-stats">用时：${latest.duration || '--'}</div>
+      <div class="complete-btns">
+        <button class="complete-btn secondary" onclick="navigate('#/home')">返回首页</button>
+        <button class="complete-btn primary" onclick="navigate('#/badges')">我的徽章</button>
+      </div>
+    </div>
+  `;
+}
+
+// ========== Render: History ==========
+function renderHistory() {
+  const history = Storage.get('history', []);
+  return `
+    <div class="sub-header">
+      <button class="back-btn" onclick="history.back()">←</button>
+      <div class="page-title">执行历史</div>
+    </div>
+    <div class="main page-enter">
+      ${history.length === 0 ? `
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-text">还没有执行记录<br>去首页选择一个任务开始吧</div>
+        </div>
+      ` : `
+        <div class="history-list">
+          ${history.map(h => `
+            <div class="history-item">
+              <div class="hi-top">
+                <span class="hi-name">${h.templateIcon} ${h.templateName}</span>
+                <span class="hi-date">${h.date}</span>
+              </div>
+              <div class="hi-stats">${h.completedSteps}/${h.totalSteps}步 · 用时${h.duration}</div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ========== Render: Badges ==========
+function renderBadges() {
+  const badges = Storage.get('badges', []);
+  return `
+    <div class="sub-header">
+      <button class="back-btn" onclick="history.back()">←</button>
+      <div class="page-title">我的徽章</div>
+    </div>
+    <div class="main page-enter">
+      <div class="badge-grid">
+        ${TEMPLATES.map(t => `
+          <div class="badge-card ${badges.includes(t.id) ? '' : 'locked'}">
+            <div class="bc-icon">${badges.includes(t.id) ? '🏅' : '🔒'}</div>
+            <div class="bc-name">${t.badgeName}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ========== Render: Settings ==========
+function renderSettings() {
+  return `
+    <div class="sub-header">
+      <button class="back-btn" onclick="history.back()">←</button>
+      <div class="page-title">设置</div>
+    </div>
+    <div class="main page-enter">
+      <div class="settings-list">
+        <div class="setting-item">
+          <span class="setting-label">自动语音播报</span>
+          <div class="toggle ${settings.autoSpeak ? 'on' : ''}" id="toggleSpeak" onclick="toggleSetting('autoSpeak')"></div>
+        </div>
+        <div class="setting-item">
+          <span class="setting-label">语速</span>
+          <div class="speed-options">
+            ${[0.6, 0.8, 1.0].map(r => `
+              <button class="speed-btn ${settings.speechRate === r ? 'active' : ''}" onclick="setSpeed(${r})">${r}x</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleSetting(key) {
+  settings[key] = !settings[key];
+  Storage.set('settings', settings);
+  const el = document.getElementById('toggleSpeak');
+  if (el) el.classList.toggle('on', settings[key]);
+}
+
+function setSpeed(rate) {
+  settings.speechRate = rate;
+  Storage.set('settings', settings);
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === rate);
+  });
+}
+</script>
+</body>
+</html>
